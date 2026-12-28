@@ -1,17 +1,18 @@
-:root {
-  --ink: #101820;
-  --ink-soft: #40505f;
-  --muted: #6d7a86;
-  --line: #dfe6ec;
-  --panel: #ffffff;
-  --surface: #f5f7f9;
-  --deep: #071016;
-  --blue: #1f7acb;
-  --green: #41b883;
-  --white: #ffffff;
-  --shadow: 0 18px 50px rgba(16, 24, 32, 0.11);
-}
+@import url("https://fonts.googleapis.com/css2?family=Lora:wght@500&family=Oswald:wght@500&display=swap");
 
+:root {
+  --ink: #1e2329;
+  --ink-soft: #5f6770;
+  --muted: #5f6770;
+  --line: #e5eaf0;
+  --panel: #ffffff;
+  --surface: #eceef1;
+  --deep: #1e2329;
+  --blue: #2f5aa8;
+  --glacier: #a4c1f4;
+  --white: #ffffff;
+  --shadow: 0 18px 50px rgba(30, 35, 41, 0.11);
+}
 
 * {
   box-sizing: border-box;
@@ -23,7 +24,8 @@ html {
 
 body {
   margin: 0;
-  font-family: "Inter", Arial, Helvetica, sans-serif;
+  font-family: "Lora", Georgia, serif;
+  font-weight: 500;
   color: var(--ink);
   background: var(--surface);
   line-height: 1.6;
@@ -48,7 +50,7 @@ a {
   position: fixed;
   inset: 0 0 auto;
   z-index: 20;
-  background: rgba(7, 16, 22, 0.78);
+  background: rgba(30, 35, 41, 0.9);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
   backdrop-filter: blur(16px);
 }
@@ -66,7 +68,8 @@ a {
   align-items: center;
   gap: 10px;
   color: var(--white);
-  font-weight: 800;
+  font-family: "Oswald", "Arial Narrow", sans-serif;
+  font-weight: 500;
   letter-spacing: 0;
   white-space: nowrap;
 }
@@ -83,7 +86,7 @@ a {
   color: var(--white);
   background: rgba(255, 255, 255, 0.1);
   font-size: 0.8rem;
-  font-weight: 900;
+  font-weight: 500;
 }
 
 .nav-links {
@@ -97,7 +100,7 @@ a {
   padding: 10px 12px;
   border-radius: 8px;
   font-size: 0.94rem;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .nav-links a:hover,
@@ -135,8 +138,8 @@ a {
 
 .hero-overlay {
   background:
-    linear-gradient(90deg, rgba(7, 16, 22, 0.94) 0%, rgba(7, 16, 22, 0.76) 45%, rgba(7, 16, 22, 0.28) 100%),
-    linear-gradient(180deg, rgba(7, 16, 22, 0.25) 0%, rgba(7, 16, 22, 0.82) 100%);
+    linear-gradient(90deg, rgba(30, 35, 41, 0.94) 0%, rgba(30, 35, 41, 0.76) 45%, rgba(30, 35, 41, 0.28) 100%),
+    linear-gradient(180deg, rgba(30, 35, 41, 0.25) 0%, rgba(30, 35, 41, 0.82) 100%);
 }
 
 .hero-content {
@@ -147,11 +150,17 @@ a {
 
 .eyebrow {
   margin: 0 0 18px;
-  color: var(--green);
+  color: var(--blue);
+  font-family: "Oswald", "Arial Narrow", sans-serif;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 500;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+.hero .eyebrow,
+.services .section-heading .eyebrow {
+  color: var(--glacier);
 }
 
 h1,
@@ -159,6 +168,13 @@ h2,
 h3,
 p {
   margin-top: 0;
+}
+
+h1,
+h2,
+h3 {
+  font-family: "Oswald", "Arial Narrow", sans-serif;
+  font-weight: 500;
 }
 
 h1 {
@@ -204,7 +220,7 @@ h3 {
   border-radius: 8px;
   padding: 12px 18px;
   font: inherit;
-  font-weight: 800;
+  font-weight: 500;
   cursor: pointer;
   transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
 }
@@ -214,10 +230,17 @@ h3 {
   transform: translateY(-2px);
 }
 
+.button:focus-visible,
+.nav-links a:focus-visible,
+.brand:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
 .button-primary {
   color: var(--white);
   background: var(--blue);
-  box-shadow: 0 14px 30px rgba(31, 122, 203, 0.28);
+  box-shadow: 0 14px 30px rgba(47, 90, 168, 0.2);
 }
 
 .button-secondary {
@@ -245,6 +268,11 @@ h3 {
   font-size: 1.05rem;
 }
 
+.section-copy .eyebrow {
+  color: var(--blue);
+  font-size: 0.78rem;
+}
+
 .section-copy p + p {
   margin-top: 18px;
 }
@@ -255,9 +283,7 @@ h3 {
   margin: 0;
   border-radius: 8px;
   overflow: hidden;
-  background:
-    linear-gradient(135deg, rgba(31, 122, 203, 0.15), rgba(65, 184, 131, 0.18)),
-    linear-gradient(135deg, #eaf0f5 0%, #f8fafc 100%);
+  background: var(--surface);
   box-shadow: var(--shadow);
 }
 
@@ -297,12 +323,12 @@ h3 {
   border: 1px solid rgba(255, 255, 255, 0.45);
   border-radius: 8px;
   color: var(--white);
-  background: rgba(7, 16, 22, 0.74);
+  background: rgba(30, 35, 41, 0.9);
   backdrop-filter: blur(12px);
 }
 
 .founders-photo figcaption span {
-  color: var(--green);
+  color: var(--glacier);
 }
 
 .services {
@@ -340,10 +366,11 @@ h3 {
   align-items: center;
   justify-content: center;
   margin-bottom: 58px;
-  border: 1px solid rgba(65, 184, 131, 0.42);
+  border: 1px solid rgba(164, 193, 244, 0.42);
   border-radius: 8px;
-  color: var(--green);
-  font-weight: 800;
+  color: var(--glacier);
+  font-family: "Oswald", "Arial Narrow", sans-serif;
+  font-weight: 500;
 }
 
 .service-card p {
@@ -351,9 +378,7 @@ h3 {
 }
 
 .contact {
-  background:
-    linear-gradient(135deg, rgba(31, 122, 203, 0.09), transparent 35%),
-    var(--surface);
+  background: var(--surface);
 }
 
 .contact a {
@@ -390,7 +415,7 @@ h3 {
 
 .contact-form input:focus,
 .contact-form textarea:focus {
-  outline: 3px solid rgba(31, 122, 203, 0.18);
+  outline: 3px solid rgba(47, 90, 168, 0.3);
   border-color: var(--blue);
 }
 
@@ -470,8 +495,8 @@ h3 {
 
   .hero-overlay {
     background:
-      linear-gradient(90deg, rgba(7, 16, 22, 0.94) 0%, rgba(7, 16, 22, 0.76) 100%),
-      linear-gradient(180deg, rgba(7, 16, 22, 0.28) 0%, rgba(7, 16, 22, 0.86) 100%);
+      linear-gradient(90deg, rgba(30, 35, 41, 0.94) 0%, rgba(30, 35, 41, 0.76) 100%),
+      linear-gradient(180deg, rgba(30, 35, 41, 0.28) 0%, rgba(30, 35, 41, 0.86) 100%);
   }
 
   .about-grid,
@@ -533,5 +558,20 @@ h3 {
   .founders-photo figcaption {
     align-items: flex-start;
     flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .button {
+    transition: none;
+  }
+
+  .button:hover,
+  .button:focus-visible {
+    transform: none;
   }
 }
