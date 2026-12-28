@@ -42,18 +42,32 @@ test('homepage fits on a narrow screen and navigation remains keyboard accessibl
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
-test('audience descriptions open and close with keyboard and pointer', async ({ page }) => {
+test('homepage introduction and founder note include their photographs', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto(pageUrl('index.html'));
-  const athletes = page.locator('details').filter({ hasText: 'Pour les athlètes' });
-  const coaches = page.locator('details').filter({ hasText: 'Pour les coachs' });
-  await expect(athletes.locator('p')).toBeHidden();
-  await athletes.locator('summary').focus();
-  await page.keyboard.press('Enter');
-  await expect(athletes.locator('p')).toBeVisible();
-  await page.keyboard.press('Enter');
-  await expect(athletes.locator('p')).toBeHidden();
-  await coaches.locator('summary').click();
-  await expect(coaches.locator('p')).toBeVisible();
+  const intro = page.locator('#decouvrir');
+  const image = intro.getByRole('img', { name: 'Deux fondeurs sur une piste enneigée' });
+  await expect(image).toBeVisible();
+  const label = intro.getByText('Créé pour le mouvement');
+  const heading = intro.getByRole('heading', { level: 2 });
+  await expect(heading).toContainText('capteur électronique');
+  expect((await image.boundingBox()).x + (await image.boundingBox()).width).toBeLessThan((await heading.boundingBox()).x);
+  expect((await label.boundingBox()).y).toBeLessThan((await heading.boundingBox()).y);
+  await expect(page.getByRole('img', { name: 'Simon Gauthier en tenue de ski' })).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 812 });
+  expect((await image.boundingBox()).y + (await image.boundingBox()).height).toBeLessThan((await label.boundingBox()).y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test('all audience descriptions are visible without interaction', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  const audiences = page.locator('.audience');
+  await expect(audiences).toHaveCount(3);
+  for (const audience of await audiences.all()) {
+    await expect(audience.getByRole('heading', { level: 3 })).toBeVisible();
+    await expect(audience.locator('p')).toBeVisible();
+  }
+  await expect(page.locator('.audience-grid summary')).toHaveCount(0);
 });
 
 test('story links connect both pages and story images load', async ({ page }) => {
