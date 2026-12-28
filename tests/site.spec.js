@@ -2,6 +2,8 @@ const { test, expect } = require('@playwright/test');
 const { pathToFileURL, fileURLToPath } = require('node:url');
 const fs = require('node:fs');
 const path = require('node:path');
+const { spawn, spawnSync } = require('node:child_process');
+const { synchronize } = require('../scripts/sync-shared');
 
 const pageUrl = (file) => pathToFileURL(path.resolve(__dirname, '..', file)).href;
 
@@ -38,7 +40,7 @@ test('homepage fits on a narrow screen and navigation remains keyboard accessibl
   await expect(page.getByRole('link', { name: 'Aller au contenu' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.locator('header').getByRole('link', { name: 'Kinelytic Sport - Accueil' })).toBeFocused();
-  await expect(page.locator('header').getByRole('link', { name: 'Contact' })).toBeInViewport();
+  await expect(page.locator('header').getByRole('link', { name: 'Qui nous sommes' })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
@@ -86,16 +88,87 @@ test('story links connect both pages and story images load', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Il est temps');
 });
 
+test('story shows its narrative before the question and its race photograph', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.goto(pageUrl('qui-nous-sommes.html'));
+  const origin = page.locator('.origin');
+  const label = origin.getByText('Le point déclencheur');
+  const narrative = origin.getByText(/22 novembre 2024/);
+  const question = origin.getByRole('heading', { level: 2 });
+  const photograph = origin.getByRole('img', { name: /Simon Gauthier.*Beitostølen/ });
+  expect((await label.boundingBox()).y).toBeLessThan((await narrative.boundingBox()).y);
+  expect((await narrative.boundingBox()).x + (await narrative.boundingBox()).width).toBeLessThan((await question.boundingBox()).x);
+  await expect(photograph).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 812 });
+  expect((await narrative.boundingBox()).y).toBeLessThan((await question.boundingBox()).y);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+});
+
+test('shared sections synchronize and preserve the current-page navigation', async ({ page, browser }) => {
+  await page.goto(pageUrl('index.html'));
+  await expect(page.locator('header a[aria-current="page"]')).toHaveText('Accueil');
+  await page.goto(pageUrl('qui-nous-sommes.html'));
+  await expect(page.locator('header a[aria-current="page"]')).toHaveText('Qui nous sommes');
+
+  const home = fs.readFileSync(path.resolve(__dirname, '..', 'index.html'), 'utf8');
+  const story = fs.readFileSync(path.resolve(__dirname, '..', 'qui-nous-sommes.html'), 'utf8');
+  const changedHome = home.replace('Faisons progresser le ski ensemble.', 'Restons en contact.');
+  expect(synchronize(changedHome, story)).toContain('Restons en contact.');
+  expect(() => synchronize(home.replace('<!-- shared:footer:end -->', ''), story)).toThrow(/shared footer markers/);
+
+  const noScript = await browser.newContext({ javaScriptEnabled: false });
+  try {
+    const storyPage = await noScript.newPage();
+    await storyPage.goto(pageUrl('qui-nous-sommes.html'));
+    await expect(storyPage.getByRole('link', { name: 'Qui nous sommes' }).first()).toBeVisible();
+    await expect(storyPage.locator('#inscription')).toContainText('Inscription aux essais terrains');
+  } finally {
+    await noScript.close();
+  }
+});
+
+test('watch mode updates the story when the homepage is saved', async ({}, testInfo) => {
+  const fixture = testInfo.outputPath('shared-site');
+  fs.mkdirSync(fixture, { recursive: true });
+  for (const file of ['index.html', 'qui-nous-sommes.html']) {
+    fs.copyFileSync(path.resolve(__dirname, '..', file), path.join(fixture, file));
+  }
+  const script = path.resolve(__dirname, '..', 'scripts', 'sync-shared.js');
+  const storyPath = path.join(fixture, 'qui-nous-sommes.html');
+  fs.writeFileSync(storyPath, fs.readFileSync(storyPath, 'utf8').replace('Faisons progresser le ski ensemble.', 'Section périmée.'), 'utf8');
+  const stale = spawnSync(process.execPath, [script, '--check'], { cwd: fixture });
+  expect(stale.status).toBe(1);
+  expect(fs.readFileSync(storyPath, 'utf8')).toContain('Section périmée.');
+  const watcher = spawn(process.execPath, [script, '--watch'], { cwd: fixture });
+  try {
+    await new Promise((resolve, reject) => {
+      watcher.once('error', reject);
+      watcher.stdout.on('data', (data) => {
+        if (data.toString().includes('Watching index.html')) resolve();
+      });
+      watcher.once('exit', (code) => reject(new Error(`Watcher exited early: ${code}`)));
+    });
+    const homePath = path.join(fixture, 'index.html');
+    const home = fs.readFileSync(homePath, 'utf8');
+    fs.writeFileSync(homePath, home.replace('Faisons progresser le ski ensemble.', 'Restons en contact.'), 'utf8');
+    await expect.poll(() => fs.readFileSync(storyPath, 'utf8')).toContain('Restons en contact.');
+    const check = spawnSync(process.execPath, [script, '--check'], { cwd: fixture });
+    expect(check.status).toBe(0);
+  } finally {
+    watcher.kill();
+  }
+});
+
 for (const file of ['index.html', 'qui-nous-sommes.html']) {
   test(`signup is clearly unavailable and cannot submit data on ${file}`, async ({ page }) => {
     await page.goto(pageUrl(file));
     const signup = page.locator('#inscription');
-    await expect(signup).toContainText('n’est pas encore ouverte');
+    await expect(signup).toContainText('sera bientôt ouverte');
     await expect(signup.getByLabel('Nom')).toBeDisabled();
     await expect(signup.getByLabel('Courriel')).toBeDisabled();
     await expect(signup.getByLabel('Vous êtes')).toBeDisabled();
-    await expect(signup.getByLabel('Participer aux essais')).toBeDisabled();
-    await expect(signup.getByLabel('Recevoir l’infolettre')).toBeDisabled();
+    await expect(signup.getByLabel(/participer aux essais/i)).toBeDisabled();
+    await expect(signup.getByLabel(/recevoir l.infolettre/i)).toBeDisabled();
     await expect(signup.getByRole('button')).toBeDisabled();
     await expect(signup.locator('form')).toHaveCount(0);
   });
@@ -120,7 +193,7 @@ test('trial CTA reaches the unavailable signup section', async ({ page }) => {
   await page.goto(pageUrl('index.html'));
   await page.getByRole('link', { name: 'Participer aux essais' }).click();
   await expect(page).toHaveURL(/#inscription$/);
-  await expect(page.locator('#inscription')).toContainText('hiver 2027–2028');
+  await expect(page.locator('#inscription')).toContainText(/hiver 2027–2028/i);
 });
 
 test('contact form submits the existing fields to FormSubmit', async ({ page }) => {

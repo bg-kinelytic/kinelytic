@@ -12,20 +12,20 @@
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <!-- shared:header:start -->
   <header class="site-header">
     <nav class="nav container" aria-label="Navigation principale">
-      <a class="brand" href="#accueil" aria-label="Kinelytic Sport - Accueil">
-        <img class="brand-mark" src="assets/logos/VERY SHORT - Kinelytic Sport [DARK, 2 colors].png" alt="" width="44" height="44" />
+      <a class="brand" href="index.html#accueil" aria-label="Kinelytic Sport - Accueil">
+        <img class="brand-mark" src="assets/logos/VERY SHORT - Kinelytic Sport [DARK, 1 color].png" alt="" width="44" height="44" />
         <span>Kinelytic Sport</span>
       </a>
       <div class="nav-links">
-        <a href="#accueil" aria-current="page">Accueil</a>
-        <a href="#comment">Comment ça marche</a>
-        <a href="qui-nous-sommes.html">Notre histoire</a>
-        <a href="#contact">Contact</a>
+        <a href="index.html#accueil" data-page="home" aria-current="page">Accueil</a>
+        <a href="qui-nous-sommes.html" data-page="story">Qui nous sommes</a>
       </div>
     </nav>
   </header>
+  <!-- shared:header:end -->
 
   <main id="contenu">
     <section id="accueil" class="hero">
@@ -115,16 +115,17 @@
       </div>
     </section>
 
+    <!-- shared:signup:start -->
     <section id="inscription" class="signup section-space" aria-labelledby="signup-title">
       <div class="container signup-grid">
         <div>
-          <p class="eyebrow">Restez dans la boucle</p>
+          <p class="eyebrow">Participer aux essais</p>
           <h2 id="signup-title">Faisons progresser le ski ensemble.</h2>
-          <p>Essais visés : hiver 2027–2028.</p>
-          <p class="signup-notice">L’inscription aux essais et à l’infolettre n’est pas encore ouverte. Aucun renseignement ne peut être envoyé pour le moment.</p>
+          <p>Période visée pour les essais est : <b>Hiver 2027–2028.</b></p>
+          <p class="signup-notice"><i>L’inscription aux essais et à l’infolettre sera bientôt ouverte!</i></p>
         </div>
         <fieldset class="signup-fields" disabled>
-          <legend>Inscription bientôt disponible</legend>
+          <legend>Inscription aux essais terrains (fermée)</legend>
           <label for="signup-name">Nom</label>
           <input id="signup-name" type="text" autocomplete="name" />
           <label for="signup-email">Courriel</label>
@@ -135,17 +136,18 @@
             <option>Athlète</option>
             <option>Coach</option>
             <option>Équipe</option>
-            <option>Investisseur ou investisseuse</option>
+            <option>Investisseur.e</option>
             <option>Autre</option>
           </select>
           <div class="signup-choices">
-            <label><input type="checkbox" /> Participer aux essais</label>
-            <label><input type="checkbox" /> Recevoir l’infolettre</label>
+            <label><input type="checkbox" /> Je souhaite participer aux essais</label>
+            <label><input type="checkbox" /> Je souhaite recevoir l'infolettre Kinelytic</label>
           </div>
           <button class="button" type="button">Inscription indisponible</button>
         </fieldset>
       </div>
     </section>
+    <!-- shared:signup:end -->
 
     <section id="contact" class="contact section-space">
       <div class="container contact-grid">
@@ -173,16 +175,18 @@
     </section>
   </main>
 
+  <!-- shared:footer:start -->
   <footer class="site-footer">
     <div class="container footer-inner">
-      <a class="footer-brand" href="#accueil" aria-label="Kinelytic Sport - Accueil">
-        <img class="brand-mark" src="assets/logos/VERY SHORT - Kinelytic Sport [DARK, 2 colors].png" alt="" width="44" height="44" />
+      <a class="footer-brand" href="index.html#accueil" aria-label="Kinelytic Sport - Accueil">
+        <img class="brand-mark" src="assets/logos/VERY SHORT - Kinelytic Sport [DARK, 1 color].png" alt="" width="44" height="44" />
         <span>Kinelytic Sport</span>
       </a>
-      <div class="footer-nav"><span>Site web</span><a href="#accueil">Accueil</a><a href="qui-nous-sommes.html">Notre histoire</a></div>
+      <div class="footer-nav"><span>Site web</span><a href="index.html#accueil">Accueil</a><a href="qui-nous-sommes.html">Notre histoire</a></div>
       <div class="footer-nav"><span>Contact</span><a href="mailto:contact@kinelytic.com">contact@kinelytic.com</a></div>
       <p class="footer-copyright">© 2026 Kinelytic Sport</p>
     </div>
   </footer>
+  <!-- shared:footer:end -->
 </body>
 </html>

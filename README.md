@@ -1,8 +1,12 @@
 # Kinelytic Sport website
 
 The website is static: open `index.html` in a browser to preview it locally.
-The home and story pages share `style.css`. Their navigation and signup
-sections are maintained in both HTML files and should remain consistent.
+The home and story pages share `style.css`. Edit the marked header, signup,
+and footer sections in `index.html`, then run `npm run sync` to update the
+story page. Alternatively, run `npm run sync:watch` while editing to synchronize
+automatically on save; stop it with Ctrl+C. The story-page copies of these
+sections are generated and should not be edited directly. The active navigation
+link is set separately for each page.
 The existing contact form sends real messages through FormSubmit; do not submit
 it during local checks without authorization.
 
@@ -20,6 +24,7 @@ npx playwright install chromium
 npm test
 ```
 
-Tests use local files and do not submit the contact form. The site itself has
-no build step. Google Fonts requires a network connection; fallback fonts are
+Tests check that shared sections are synchronized, use local files, and do not
+submit the contact form. Visitors need neither Node.js nor JavaScript to view
+the site. Google Fonts requires a network connection; fallback fonts are
 available offline.
