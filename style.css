@@ -75,18 +75,10 @@ a {
 }
 
 .brand-mark {
-  width: 36px;
-  height: 36px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  width: 44px;
+  height: 44px;
   flex: 0 0 auto;
-  border: 1px solid rgba(255, 255, 255, 0.34);
-  border-radius: 8px;
-  color: var(--white);
-  background: rgba(255, 255, 255, 0.1);
-  font-size: 0.8rem;
-  font-weight: 500;
+  object-fit: cover;
 }
 
 .nav-links {
@@ -131,7 +123,7 @@ a {
 }
 
 .hero-media {
-  background-image: url("assets/hero-winter-clean.png");
+  background-image: url("assets/images/heroImage.jpg");
   background-size: cover;
   background-position: center right;
 }
@@ -457,8 +449,6 @@ h3 {
 .footer-logo {
   width: 46px;
   height: 46px;
-  border-radius: 50%;
-  background: var(--white);
   object-fit: cover;
 }
 
