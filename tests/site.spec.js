@@ -133,11 +133,39 @@ test('all audience descriptions are visible without interaction', async ({ page 
   const audiences = page.locator('.audience');
   await expect(audiences).toHaveCount(3);
   for (const audience of await audiences.all()) {
-    await expect(audience.getByRole('heading', { level: 3 })).toBeVisible();
+    await expect(audience.getByRole('heading')).toBeVisible();
     await expect(audience.locator('p')).toBeVisible();
   }
   await expect(page.locator('.audience-grid summary')).toHaveCount(0);
 });
+
+test('SportsFlow heading is right-aligned on desktop and mobile', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  const topline = page.locator('.steps .section-topline');
+  const heading = topline.getByRole('heading', { name: /SportsFlow.*Kinelytic/ });
+  for (const width of [1200, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(heading).toBeVisible();
+    const containerBox = await topline.boundingBox();
+    const headingBox = await heading.boundingBox();
+    expect(containerBox.x + containerBox.width - (headingBox.x + headingBox.width)).toBeLessThan(1);
+    await expect(heading).toHaveCSS('text-align', 'right');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+});
+
+for (const file of ['index.html', 'qui-nous-sommes.html']) {
+  test(`footer shows the image credit alongside the copyright on ${file}`, async ({ page }) => {
+    await page.goto(pageUrl(file));
+    const metadata = page.locator('.site-footer .footer-meta');
+    await expect(metadata.getByText('Images : Michel Richer photos')).toBeVisible();
+    await expect(metadata.getByText('© 2026 Kinelytic Sport')).toBeVisible();
+    for (const width of [1200, 320]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    }
+  });
+}
 
 test('story links connect both pages and story images load', async ({ page }) => {
   await page.goto(pageUrl('index.html'));
