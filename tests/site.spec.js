@@ -1,5 +1,6 @@
 const { test, expect } = require('@playwright/test');
-const { pathToFileURL } = require('node:url');
+const { pathToFileURL, fileURLToPath } = require('node:url');
+const fs = require('node:fs');
 const path = require('node:path');
 
 const pageUrl = (file) => pathToFileURL(path.resolve(__dirname, '..', file)).href;
@@ -27,6 +28,7 @@ test('homepage images load and contact form retains its destination', async ({ p
   await expect(contact).toHaveAttribute('action', 'https://formsubmit.co/contact@kinelytic.com');
   await expect(contact).toHaveAttribute('method', 'POST');
   await expect(contact.getByRole('textbox', { name: 'Courriel' })).toBeVisible();
+  await expect(contact.locator('[name="_honey"]')).toHaveAttribute('aria-hidden', 'true');
 });
 
 test('homepage fits on a narrow screen and navigation remains keyboard accessible', async ({ page }) => {
@@ -68,4 +70,56 @@ test('story links connect both pages and story images load', async ({ page }) =>
   }
   await page.locator('header').getByRole('link', { name: 'Accueil', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Il est temps');
+});
+
+for (const file of ['index.html', 'qui-nous-sommes.html']) {
+  test(`signup is clearly unavailable and cannot submit data on ${file}`, async ({ page }) => {
+    await page.goto(pageUrl(file));
+    const signup = page.locator('#inscription');
+    await expect(signup).toContainText('n’est pas encore ouverte');
+    await expect(signup.getByLabel('Nom')).toBeDisabled();
+    await expect(signup.getByLabel('Courriel')).toBeDisabled();
+    await expect(signup.getByLabel('Vous êtes')).toBeDisabled();
+    await expect(signup.getByLabel('Participer aux essais')).toBeDisabled();
+    await expect(signup.getByLabel('Recevoir l’infolettre')).toBeDisabled();
+    await expect(signup.getByRole('button')).toBeDisabled();
+    await expect(signup.locator('form')).toHaveCount(0);
+  });
+
+  test(`local links and mobile layout work on ${file}`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
+    await page.goto(pageUrl(file));
+    const links = await page.locator('a[href]').evaluateAll((elements) => elements.map((element) => element.getAttribute('href')));
+    for (const href of links) {
+      const target = new URL(href, pageUrl(file));
+      if (target.protocol !== 'file:') continue;
+      expect(fs.existsSync(fileURLToPath(target))).toBe(true);
+      if (target.pathname === new URL(pageUrl(file)).pathname && target.hash) {
+        expect(await page.evaluate((id) => document.getElementById(id) !== null, decodeURIComponent(target.hash.slice(1)))).toBe(true);
+      }
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  });
+}
+
+test('trial CTA reaches the unavailable signup section', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  await page.getByRole('link', { name: 'Participer aux essais' }).click();
+  await expect(page).toHaveURL(/#inscription$/);
+  await expect(page.locator('#inscription')).toContainText('hiver 2027–2028');
+});
+
+test('contact form submits the existing fields to FormSubmit', async ({ page }) => {
+  await page.route('https://formsubmit.co/**', (route) => route.fulfill({ status: 200, body: 'test' }));
+  await page.goto(pageUrl('index.html'));
+  const form = page.locator('#contact-form');
+  await form.getByLabel('Nom').fill('Test');
+  await form.getByLabel('Courriel').fill('test@example.org');
+  await form.getByLabel('Sujet').fill('Test');
+  await form.getByLabel('Message').fill('Message de test');
+  const request = page.waitForRequest((entry) => entry.url() === 'https://formsubmit.co/contact@kinelytic.com' && entry.method() === 'POST');
+  await form.getByRole('button', { name: 'Envoyer le message' }).click();
+  const submission = await request;
+  expect(submission.postData()).toContain('email=test%40example.org');
+  expect(submission.postData()).toContain('message=Message+de+test');
 });
