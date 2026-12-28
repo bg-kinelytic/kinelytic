@@ -61,6 +61,73 @@ test('homepage introduction and founder note include their photographs', async (
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
+for (const file of ['index.html', 'qui-nous-sommes.html']) {
+  test(`image offsets move each picture within its box on ${file}`, async ({ page }) => {
+    await page.setViewportSize({ width: 1200, height: 900 });
+    await page.goto(pageUrl(file));
+    await page.evaluate(() => document.fonts.ready);
+    for (const image of await page.locator('img').all()) {
+      await image.scrollIntoViewIfNeeded();
+      await image.evaluate((element) => element.decode());
+      const settings = await image.evaluate((element) => [
+        element.style.getPropertyValue('--image-x'),
+        element.style.getPropertyValue('--image-y'),
+      ]);
+      expect(settings.every(Boolean)).toBe(true);
+      const box = await image.boundingBox();
+      const before = await image.screenshot();
+      await image.evaluate((element) => {
+        element.style.setProperty('--image-x', '19px');
+        element.style.setProperty('--image-y', '-13px');
+      });
+      await expect(image).toHaveCSS('object-position', 'calc(50% + 19px) calc(50% - 13px)');
+      const after = await image.screenshot();
+      const movedBox = await image.boundingBox();
+      expect(before.equals(after), `Image did not move: ${await image.getAttribute('src')}`).toBe(false);
+      expect(movedBox.width).toBeCloseTo(box.width, 1);
+      expect(movedBox.height).toBeCloseTo(box.height, 1);
+    }
+  });
+}
+
+test('hero image offsets work on desktop and mobile', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  const hero = page.locator('.hero-media');
+  for (const { width, position } of [
+    { width: 1200, position: 'calc(50% + 19px) calc(42% - 13px)' },
+    { width: 375, position: 'calc(58% + 19px) calc(50% - 13px)' },
+  ]) {
+    await page.setViewportSize({ width, height: 900 });
+    await hero.evaluate((element) => {
+      element.style.setProperty('--image-x', '0px');
+      element.style.setProperty('--image-y', '0px');
+    });
+    const before = await hero.screenshot();
+    await hero.evaluate((element) => {
+      element.style.setProperty('--image-x', '19px');
+      element.style.setProperty('--image-y', '-13px');
+    });
+    await expect(hero).toHaveCSS('background-position', position);
+    expect(before.equals(await hero.screenshot())).toBe(false);
+  }
+});
+
+test('introduction image has an adjustable responsive aspect ratio', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  const image = page.locator('.intro-layout > img');
+  for (const width of [1200, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await image.evaluate((element) => element.style.setProperty('--image-ratio', '16 / 9'));
+    const initial = await image.boundingBox();
+    expect(initial.width / initial.height).toBeCloseTo(16 / 9, 2);
+    await image.evaluate((element) => element.style.setProperty('--image-ratio', '2 / 1'));
+    const shorter = await image.boundingBox();
+    expect(shorter.width / shorter.height).toBeCloseTo(2, 2);
+    expect(shorter.height).toBeLessThan(initial.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+});
+
 test('all audience descriptions are visible without interaction', async ({ page }) => {
   await page.goto(pageUrl('index.html'));
   const audiences = page.locator('.audience');

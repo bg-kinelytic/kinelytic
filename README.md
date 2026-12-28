@@ -14,6 +14,19 @@ The trial and newsletter signup is a disabled design only. It does not collect
 or send information; a provider and approved privacy/consent process are needed
 before enabling it.
 
+## Adjusting images
+
+Each image has `--image-x` and `--image-y` values in its HTML. Change them in
+pixels to shift the picture within its box: positive values move it right or
+down, and negative values move it left or up. The homepage hero background
+uses the same controls on `.hero-media`. For the shared header and footer,
+edit `index.html` and synchronize as described above.
+
+The "Créé pour le mouvement" image also has `--image-ratio: 16 / 9`. Change
+the ratio to control its shape (for example, `2 / 1` is shorter and `4 / 3`
+is taller). Large offsets can expose empty space, especially for images that
+are shown in full rather than cropped. Check the result on desktop and mobile.
+
 ## Automated tests
 
 Install Node.js 20 or newer, then run:
