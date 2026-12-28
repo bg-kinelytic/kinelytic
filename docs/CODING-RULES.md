@@ -127,8 +127,9 @@ instead of claiming the work is finished.
   Record what was tested and clearly report anything not verified or blocked.
 - Use a feature branch and a pull request for review when collaborating.
   After verifying each major change, commit it separately using the subject
-  `XXXYY`: `XXX` is a three-letter uppercase change type (for example, `STL`
-  for style or `CNT` for content), and `YY` is its two-digit sequence number.
+  `XXXYY - [short description]`: `XXX` is a three-letter uppercase change type 
+  (for example, `STL` for style or `CNT` for content), and `YY` is its 
+  two-digit sequence number. A brief, description 5-7 word description follows.
   Check existing commit history and increment the number for that prefix; ask
   for guidance if the sequence exceeds 99. Do not include unrelated changes.
 - Do not push, merge, or deploy unless authorized. Confirm the actual hosting
