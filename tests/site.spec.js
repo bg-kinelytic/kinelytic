@@ -36,6 +36,7 @@ test('homepage fits on a narrow screen and navigation remains keyboard accessibl
   await expect(page.getByRole('link', { name: 'Aller au contenu' })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(page.locator('header').getByRole('link', { name: 'Kinelytic Sport - Accueil' })).toBeFocused();
+  await expect(page.locator('header').getByRole('link', { name: 'Contact' })).toBeInViewport();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
 });
 
@@ -51,4 +52,20 @@ test('audience descriptions open and close with keyboard and pointer', async ({ 
   await expect(athletes.locator('p')).toBeHidden();
   await coaches.locator('summary').click();
   await expect(coaches.locator('p')).toBeVisible();
+});
+
+test('story links connect both pages and story images load', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  await page.getByRole('link', { name: /En savoir plus sur notre histoire/ }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Créé par des fondeurs');
+  await expect(page.getByText('Le point déclencheur')).toBeVisible();
+  await page.setViewportSize({ width: 320, height: 812 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  for (const image of await page.locator('img').all()) {
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toHaveJSProperty('complete', true);
+    expect(await image.evaluate((element) => element.naturalWidth)).toBeGreaterThan(0);
+  }
+  await page.locator('header').getByRole('link', { name: 'Accueil', exact: true }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Il est temps');
 });

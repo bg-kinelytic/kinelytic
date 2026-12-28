@@ -164,6 +164,18 @@ h3 { font-size: clamp(2.6rem, 4vw, 4.4rem); }
 .founder-note blockquote footer { font-size: 0.9rem; }
 .founder-note blockquote footer span { opacity: 0.85; }
 
+.story-intro { background: var(--surface); }
+.story-intro h1 { max-width: 1100px; margin-bottom: 0; font-size: clamp(3.7rem, 8vw, 7.5rem); }
+.story-intro h1 em { color: var(--blue); }
+.passion { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--ink); color: var(--white); }
+.passion > img { width: 100%; height: 100%; max-height: 700px; min-height: 500px; object-fit: cover; }
+.passion-panel { display: flex; align-items: center; padding: clamp(30px, 5vw, 80px); }
+.passion-copy p { margin: 0; font-family: "Oswald", sans-serif; font-size: clamp(2.2rem, 3.8vw, 4.2rem); line-height: 1.18; }
+.passion-copy span { color: var(--glacier); }
+.origin { background: #fff; }
+.origin-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 8vw, 120px); }
+.origin-copy { max-width: 58ch; color: var(--ink-soft); }
+.about { background: var(--surface); }
 .about-grid, .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(36px, 7vw, 100px); align-items: center; }
 .about h2, .contact h2 { margin-bottom: 28px; }
 .about p:not(.eyebrow), .contact p:not(.eyebrow) { max-width: 50ch; color: var(--ink-soft); }
@@ -199,10 +211,13 @@ h3 { font-size: clamp(2.6rem, 4vw, 4.4rem); }
 
 @media (max-width: 800px) {
   .nav { align-items: flex-start; flex-direction: column; gap: 2px; padding-block: 12px; }
-  .nav-links { width: 100%; gap: 22px; overflow-x: auto; padding-block: 8px; }
+  .nav-links { width: 100%; flex-wrap: wrap; gap: 8px 22px; padding-block: 8px; }
   .nav-links a { white-space: nowrap; }
   .hero { min-height: 70svh; }
-  .intro-layout, .about-grid, .contact-grid { grid-template-columns: 1fr; }
+  .intro-layout, .origin-grid, .about-grid, .contact-grid { grid-template-columns: 1fr; }
+  .passion { grid-template-columns: 1fr; }
+  .passion-panel { min-height: 220px; }
+  .passion > img { min-height: 0; max-height: 520px; }
   .section-topline { align-items: start; flex-direction: column; gap: 8px; }
   .audience-grid { grid-template-columns: 1fr; gap: 30px; }
   .audience summary img { height: min(75vw, 420px); }
