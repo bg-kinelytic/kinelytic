@@ -37,13 +37,13 @@ are shown in full rather than cropped. Check the result on desktop and mobile.
 
 Wrap the words in `<em>`; the style depends on where they are.
 
-- In an `h1`, `h2` or `h3`, they get two blue chalk-like ski tracks. Accent one title per
-  section at most, and keep the accent to a few words.
+- In an `h1`, `h2` or `h3`, they become blue, with two chalk-like ski tracks underneath.
+  Accent one title per section at most, and keep the accent to a few words.
 - In a paragraph, they become bold charcoal.
 
-Blue text is for links, so do not use it to accent words. A new section with a
-dark or blue background must be added to the `traces-ski-bleu-glacier.svg` rule
-in `style.css`.
+Blue text without ski tracks is for links, so do not use it to accent words in a
+paragraph. A new section with a dark or blue background must be added to the
+`traces-ski-bleu-glacier.svg` rule in `style.css`.
 
 ## Automated tests
 

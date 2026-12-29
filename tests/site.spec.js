@@ -136,7 +136,7 @@ test('all audience descriptions are visible without interaction', async ({ page 
 test('SportsFlow heading is right-aligned on desktop and mobile', async ({ page }) => {
   await page.goto(pageUrl('index.html'));
   const topline = page.locator('.steps .section-topline');
-  const heading = topline.getByRole('heading', { name: /SportsFlow.*Kinelytic/ });
+  const heading = topline.getByRole('heading', { name: "Kinelytic s'intègre au SportsFlow™", exact: true });
   for (const width of [1200, 375]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(heading).toBeVisible();
@@ -546,12 +546,14 @@ for (const file of ['index.html', 'qui-nous-sommes.html', 'confidentialite.html'
   });
 }
 
-for (const [file, expectedTracks] of [
-  ['index.html', ['bleu-glacier', 'bleu-profond', 'bleu-glacier', 'bleu-profond', 'bleu-glacier']],
-  ['qui-nous-sommes.html', ['bleu-glacier']],
-  ['confidentialite.html', ['bleu-profond']],
+const deepBlueAccent = { track: 'bleu-profond', colour: 'rgb(47, 90, 168)', loaded: true, fontStyle: 'normal' };
+const glacierAccent = { track: 'bleu-glacier', colour: 'rgb(164, 193, 244)', loaded: true, fontStyle: 'normal' };
+for (const [file, expectedAccents] of [
+  ['index.html', [glacierAccent, deepBlueAccent, glacierAccent, deepBlueAccent, glacierAccent]],
+  ['qui-nous-sommes.html', [glacierAccent]],
+  ['confidentialite.html', [deepBlueAccent]],
 ]) {
-  test(`accented title words keep the title colour and get ski tracks on ${file}`, async ({ page }) => {
+  test(`accented title words match the blue of their ski tracks on ${file}`, async ({ page }) => {
     await page.goto(pageUrl(file));
     const accents = await page.locator('h1 em, h2 em, h3 em').evaluateAll((elements) => Promise.all(elements.map(async (element) => {
       const style = getComputedStyle(element);
@@ -560,12 +562,12 @@ for (const [file, expectedTracks] of [
       const loaded = await image.decode().then(() => true, () => false);
       return {
         track: style.backgroundImage.match(/traces-ski-(.+)\.svg/)?.[1],
+        colour: style.color,
         loaded,
-        sameColour: style.color === getComputedStyle(element.parentElement).color,
         fontStyle: style.fontStyle,
       };
     })));
-    expect(accents).toEqual(expectedTracks.map((track) => ({ track, loaded: true, sameColour: true, fontStyle: 'normal' })));
+    expect(accents).toEqual(expectedAccents);
   });
 }
 

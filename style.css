@@ -149,15 +149,16 @@ h2 { font-size: clamp(2.4rem, 5vw, 4.8rem); letter-spacing: -0.01em; }
 h3 { font-size: clamp(2.4rem, 5vw, 4.8rem); letter-spacing: -0.01em; }
 h4 { font-size: clamp(1.8rem, 3vw, 3rem); }
 
-/* Two chalk-like ski tracks under the accented words of a title, repeated on each line. */
+/* Accented words of a title: blue, with two chalk-like ski tracks repeated under each line. */
 :is(h1, h2, h3) em {
   padding-bottom: 0.06em;
   background: url("assets/images/traces-ski-bleu-profond.svg") left bottom / 100% 0.32em no-repeat;
+  color: var(--blue);
   font-style: normal;
   -webkit-box-decoration-break: clone;
   box-decoration-break: clone;
 }
-:is(.hero, .steps, .founder-note, .story-intro) em { background-image: url("assets/images/traces-ski-bleu-glacier.svg"); }
+:is(.hero, .steps, .founder-note, .story-intro) :is(h1, h2, h3) em { background-image: url("assets/images/traces-ski-bleu-glacier.svg"); color: var(--glacier); }
 
 .text-link {
   display: inline-flex;
