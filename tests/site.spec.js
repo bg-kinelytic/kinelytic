@@ -148,6 +148,25 @@ test('SportsFlow heading is right-aligned on desktop and mobile', async ({ page 
   }
 });
 
+test('contact panel is left of the text on desktop and below it on mobile', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  const section = page.locator('#contact');
+  const text = section.getByRole('heading', { name: 'Entrez en contact avec nous' });
+  const panel = section.locator('.email-panel');
+  for (const width of [1200, 801, 800, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const textBox = await text.boundingBox();
+    const panelBox = await panel.boundingBox();
+    if (width > 800) {
+      expect(panelBox.x + panelBox.width).toBeLessThan(textBox.x);
+    } else {
+      expect(textBox.y + textBox.height).toBeLessThan(panelBox.y);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+  await expect(panel.getByRole('link', { name: /Nous écrire/ })).toHaveAttribute('href', 'mailto:contact@kinelytic.com');
+});
+
 for (const file of ['index.html', 'qui-nous-sommes.html', 'confidentialite.html']) {
   test(`footer shows the image credit alongside the copyright on ${file}`, async ({ page }) => {
     await page.goto(pageUrl(file));
