@@ -120,29 +120,18 @@
           <p class="eyebrow">Participer aux essais</p>
           <h2 id="signup-title">Faisons progresser le ski ensemble.</h2>
           <p>Période visée pour les essais est : <b>Hiver 2027–2028.</b></p>
-          <p class="signup-notice"><i>L’inscription aux essais et à l’infolettre sera bientôt ouverte!</i></p>
         </div>
-        <fieldset class="signup-fields" disabled>
-          <legend>Inscription aux essais terrains (fermée)</legend>
-          <label for="signup-name">Nom</label>
-          <input id="signup-name" type="text" autocomplete="name" />
-          <label for="signup-email">Courriel</label>
-          <input id="signup-email" type="email" autocomplete="email" />
-          <label for="signup-role">Vous êtes</label>
-          <select id="signup-role">
-            <option value="">Choisir une catégorie</option>
-            <option>Athlète</option>
-            <option>Coach</option>
-            <option>Équipe</option>
-            <option>Investisseur.e</option>
-            <option>Autre</option>
-          </select>
-          <div class="signup-choices">
-            <label><input type="checkbox" /> Je souhaite participer aux essais</label>
-            <label><input type="checkbox" /> Je souhaite recevoir l'infolettre Kinelytic</label>
-          </div>
-          <button class="button" type="button">Inscription indisponible</button>
-        </fieldset>
+        <div class="email-panel">
+          <h3>Écrivez-nous pour participer</h3>
+          <p>Le bouton ouvre un courriel à compléter. S’il ne s’ouvre pas, écrivez à <a href="mailto:contact@kinelytic.com">contact@kinelytic.com</a> en indiquant :</p>
+          <ul>
+            <li>votre nom;</li>
+            <li>si vous êtes athlète, coach, équipe ou autre;</li>
+            <li>si vous avez 14 ans ou plus.</li>
+          </ul>
+          <a class="button" href="mailto:contact@kinelytic.com?subject=Participation%20aux%20essais%20Kinelytic&amp;body=Bonjour%2C%20je%20souhaite%20participer%20aux%20essais.%0D%0A%0D%0ANom%20%3A%20%0D%0AJe%20suis%20%28athl%C3%A8te%2C%20coach%2C%20%C3%A9quipe%2C%20autre%29%20%3A%20%0D%0AJ%27ai%2014%20ans%20ou%20plus%20%28oui/non%29%20%3A%20%0D%0A">Participer par courriel <span aria-hidden="true">↗</span></a>
+          <p class="privacy-notice">Nous utilisons ces renseignements pour évaluer votre candidature et vous contacter au sujet des essais. Vous pouvez changer d’avis en tout temps en nous écrivant. Google héberge nos courriels et peut les conserver à l’extérieur du Québec. Lisez notre <a href="confidentialite.html">politique de confidentialité</a>.</p>
+        </div>
       </div>
     </section>
     <!-- shared:signup:end -->
@@ -154,21 +143,11 @@
           <h2>Entrez en contact avec nous</h2>
           <p>Écrivez-nous pour en savoir plus sur Kinelytic Sport.</p>
         </div>
-        <form class="contact-form" id="contact-form" action="https://formsubmit.co/contact@kinelytic.com" method="POST">
-          <input type="hidden" name="_subject" value="Nouvelle demande depuis kinelytic.com" />
-          <input type="hidden" name="_template" value="table" />
-          <input type="hidden" name="_captcha" value="false" />
-          <input type="text" name="_honey" class="form-honey" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <label for="name">Nom</label>
-          <input id="name" name="name" type="text" autocomplete="name" required />
-          <label for="email">Courriel</label>
-          <input id="email" name="email" type="email" autocomplete="email" required />
-          <label for="subject">Sujet</label>
-          <input id="subject" name="subject" type="text" required />
-          <label for="message">Message</label>
-          <textarea id="message" name="message" rows="6" required></textarea>
-          <button class="button" type="submit">Envoyer le message <span aria-hidden="true">↗</span></button>
-        </form>
+        <div class="email-panel">
+          <p class="email-address"><a href="mailto:contact@kinelytic.com">contact@kinelytic.com</a></p>
+          <a class="button" href="mailto:contact@kinelytic.com">Nous écrire <span aria-hidden="true">↗</span></a>
+          <p class="privacy-notice">Nous utilisons vos renseignements pour vous répondre. Google héberge nos courriels et peut les conserver à l’extérieur du Québec. Lisez notre <a href="confidentialite.html">politique de confidentialité</a>.</p>
+        </div>
       </div>
     </section>
   </main>
@@ -181,6 +160,7 @@
         <span>Kinelytic Sport</span>
       </a>
       <div class="footer-nav"><span>Site web</span><a href="index.html#accueil">Accueil</a><a href="qui-nous-sommes.html">Notre histoire</a></div>
+      <div class="footer-nav"><span>Politiques</span><a href="confidentialite.html">Confidentialité (Loi 25)</a></div>
       <div class="footer-nav"><span>Contact</span><a href="mailto:contact@kinelytic.com">contact@kinelytic.com</a></div>
       <div class="footer-meta">
         <p>Images : Michel Richer photos</p>
