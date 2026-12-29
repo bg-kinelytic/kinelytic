@@ -177,6 +177,25 @@ test('story links connect both pages and story images load', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Il est temps');
 });
 
+test('founders section shows the joint photograph at desktop and mobile sizes', async ({ page }) => {
+  await page.goto(pageUrl('qui-nous-sommes.html'));
+  const figure = page.locator('.founders-photo');
+  const photo = figure.getByRole('img', { name: 'Simon Gauthier et Benjamin Girard' });
+  await expect(figure.locator('img')).toHaveCount(1);
+  await expect(photo).toHaveAttribute('src', 'assets/images/deuxCofondateurs.jpg');
+  await photo.scrollIntoViewIfNeeded();
+  await expect(photo).toHaveJSProperty('complete', true);
+  expect(await photo.evaluate((image) => image.naturalWidth)).toBeGreaterThan(0);
+  await expect(figure.locator('figcaption')).toContainText('Simon Gauthier');
+  await expect(figure.locator('figcaption')).toContainText('Benjamin Girard');
+  for (const width of [1200, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const box = await photo.boundingBox();
+    expect(box.width / box.height).toBeCloseTo(4898 / 3265, 2);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+});
+
 test('story shows its narrative before the question and its race photograph', async ({ page }) => {
   await page.setViewportSize({ width: 1200, height: 900 });
   await page.goto(pageUrl('qui-nous-sommes.html'));
