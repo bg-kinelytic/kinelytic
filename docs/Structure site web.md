@@ -29,12 +29,12 @@
 **Page \#2 flow: qui nous sommes**
 
 - Quote: “Créé par des fondeurs, pour les fondeurs”  
+- Le point déclencheur: “22 novembre 2024, Beitostolen, Norvège. Qualifications d’un sprint de 1,3km. Simon termine 116e, à \+32s du meilleur fondeur au monde. Sur une course d’à peine trois minutes, c’est énorme. Une question s’impose: comment progresser? La technique y est pour beaucoup, mais sans coach à ses côtés, difficile de savoir quoi corriger…”  
+- Deux co-fondateurs: “Cette question mène directement à la fondation, avec Benjamin, de Kinelytic Sport. Ensemble, Simon et Benjamin partagent une vision: celle de donner à tous les fondeurs un outil leur permettant d’améliorer leur technique simplement et intuitivement, et ainsi vivre pleinement la joie du ski de fond.”  
 - Petite section sur la passion du ski (three vertical panel)  
   - Left panel: Pistes fraîchement damées. Air pur. Glisse.   
   - Image panel central: fondeur dans l’air froid  
   - Right panel: En un seul mot, bonheur.   
-- Le point déclencheur: “22 novembre 2024, Beitostolen, Norvège. Qualifications d’un sprint de 1,3km. Simon termine 116e, à \+32s du meilleur fondeur au monde. Sur une course d’à peine trois minutes, c’est énorme. Une question s’impose: comment progresser? La technique y est pour beaucoup, mais sans coach à ses côtés, difficile de savoir quoi corriger…”  
-- Deux co-fondateurs: “Cette question mène directement à la fondation, avec Benjamin, de Kinelytic Sport. Ensemble, Simon et Benjamin partagent une vision: celle de donner à tous les fondeurs un outil leur permettant d’améliorer leur technique simplement et intuitivement, et ainsi vivre pleinement la joie du ski de fond.”  
 - Inscription:  
   - Doit inclure l'option d’indiquer s’ils sont athlètes, coachs, investisseurs, etc…   
   - Doit inclure l’option d’indiquer s’ils veulent participer aux essais  

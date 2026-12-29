@@ -336,3 +336,19 @@ test('privacy policy is reachable from the footer and covers the expected topics
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
 });
+
+test('story page shows the skiing panels between the founders and the trial signup', async ({ page }) => {
+  await page.goto(pageUrl('qui-nous-sommes.html'));
+  const panels = page.locator('section').filter({ hasText: 'Pistes fraîchement damées.' });
+  await expect(panels).toHaveCount(1);
+  await expect(panels).toContainText('Bonheur.');
+  const top = async (locator) => (await locator.boundingBox()).y;
+  const founders = page.getByRole('heading', { name: 'Une vision commune.' });
+  const signup = page.getByRole('heading', { name: 'Faisons progresser le ski ensemble.' });
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await top(founders)).toBeLessThan(await top(panels));
+    expect(await top(panels)).toBeLessThan(await top(signup));
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+});
