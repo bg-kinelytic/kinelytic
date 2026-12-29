@@ -194,7 +194,7 @@ test('story links connect both pages and story images load', async ({ page }) =>
     await expect(image).toHaveJSProperty('complete', true);
     expect(await image.evaluate((element) => element.naturalWidth)).toBeGreaterThan(0);
   }
-  await page.locator('header').getByRole('link', { name: 'Accueil', exact: true }).click();
+  await page.locator('header').getByRole('link', { name: 'Kinelytic Sport - Accueil' }).click();
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Il est temps');
 });
 
@@ -348,7 +348,7 @@ test('contact section shows the address and links to the policy', async ({ page 
 
 test('privacy policy is reachable from the footer and covers the expected topics', async ({ page }) => {
   await page.goto(pageUrl('qui-nous-sommes.html'));
-  await page.locator('footer').getByRole('link', { name: /Confidentialité/ }).click();
+  await page.locator('footer').getByRole('link', { name: 'Politique de confidentialité' }).click();
   await expect(page).toHaveURL(/confidentialite\.html$/);
   await expect(page.locator('header a[aria-current="page"]')).toHaveCount(0);
   for (const name of [
@@ -493,3 +493,55 @@ test('sections use tighter vertical spacing on phones', async ({ page }) => {
     await expect(section).toHaveCSS('padding-bottom', '56px');
   }
 });
+
+for (const file of ['index.html', 'qui-nous-sommes.html', 'confidentialite.html']) {
+  test(`header keeps the logo and navigation on one row on ${file}`, async ({ page }) => {
+    await page.goto(pageUrl(file));
+    await page.evaluate(() => document.fonts.ready);
+    const brand = page.locator('.brand');
+    const home = page.locator('.nav-links').getByRole('link', { name: 'Accueil', exact: true });
+    const story = page.locator('.nav-links').getByRole('link', { name: 'Qui nous sommes' });
+    const middle = (box) => box.y + box.height / 2;
+    for (const width of [320, 360, 390, 480, 481, 768, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      const brandBox = await brand.boundingBox();
+      const storyBox = await story.boundingBox();
+      expect(Math.abs(middle(brandBox) - middle(storyBox)), `Row at ${width}px`).toBeLessThan(1);
+      expect(brandBox.x + brandBox.width, `Overlap at ${width}px`).toBeLessThan(storyBox.x);
+      expect(storyBox.x + storyBox.width).toBeLessThanOrEqual(width);
+      // On phones the logo is the only link to the homepage.
+      if (width <= 480) await expect(home).toBeHidden();
+      else await expect(home).toBeVisible();
+    }
+  });
+
+  test(`header and footer show the sharp two-colour logo on ${file}`, async ({ page }) => {
+    await page.goto(pageUrl(file));
+    const marks = page.locator('.brand-mark');
+    await expect(marks).toHaveCount(2);
+    for (const { width, height } of [{ width: 360, height: 48 }, { width: 1440, height: 56 }]) {
+      await page.setViewportSize({ width, height: 800 });
+      for (const mark of await marks.all()) {
+        await expect(mark).toHaveAttribute('src', 'assets/logos/ks-2-couleurs-fond-fonce.svg');
+        const box = await mark.boundingBox();
+        expect(box.height).toBeCloseTo(height, 0);
+        expect(box.width / box.height).toBeCloseTo(1140 / 1158, 1);
+      }
+    }
+  });
+
+  test(`footer keeps the privacy policy in the small print on ${file}`, async ({ page }) => {
+    await page.goto(pageUrl(file));
+    const footer = page.locator('.site-footer');
+    await expect(footer.locator('.footer-nav')).toHaveCount(2);
+    await expect(footer.getByText('Politiques', { exact: true })).toHaveCount(0);
+    const policy = footer.locator('.footer-meta').getByRole('link', { name: 'Politique de confidentialité' });
+    await expect(policy).toHaveAttribute('href', 'confidentialite.html');
+    await expect(footer.getByRole('link', { name: 'Politique de confidentialité' })).toHaveCount(1);
+    for (const width of [320, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      await expect(policy).toBeVisible();
+      expect((await policy.boundingBox()).height).toBeGreaterThanOrEqual(24);
+    }
+  });
+}
