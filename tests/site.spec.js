@@ -278,6 +278,10 @@ for (const file of ['index.html', 'qui-nous-sommes.html']) {
     const body = link.searchParams.get('body');
     for (const text of ['Nom :', 'athlète, coach, équipe, autre', '14 ans ou plus']) expect(body).toContain(text);
     expect(body).not.toContain('nouvelles');
+    const healthNotice = 'Merci de ne pas inclure de renseignements de santé dans ce courriel.';
+    expect(body.indexOf(healthNotice)).toBeGreaterThan(-1);
+    expect(body.indexOf(healthNotice)).toBeLessThan(body.indexOf('Nom :'));
+    await expect(signup.getByText(healthNotice)).toBeVisible();
     await expect(signup.getByRole('link', { name: 'essais@kinelytic.com' })).toBeVisible();
     await expect(signup.getByRole('link', { name: 'politique de confidentialité' })).toHaveAttribute('href', 'confidentialite.html');
   });
@@ -335,6 +339,8 @@ test('privacy policy is reachable from the footer and covers the expected topics
   ]) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
+  await expect(page.getByText(/Demandes liées à vos renseignements personnels.*24 mois après la fermeture de la demande/)).toBeVisible();
+  await expect(page.getByText('Dernière modification : ajout de la durée de conservation des demandes envoyées à loi25@kinelytic.com.')).toBeVisible();
 });
 
 test('story page shows the skiing panels between the founders and the trial signup', async ({ page }) => {
@@ -352,3 +358,20 @@ test('story page shows the skiing panels between the founders and the trial sign
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
 });
+
+for (const file of ['index.html', 'qui-nous-sommes.html', 'confidentialite.html']) {
+  test(`${file} serves its fonts locally and contacts no other host`, async ({ page }) => {
+    const externalRequests = [];
+    page.on('request', (request) => {
+      if (/^https?:/.test(request.url())) externalRequests.push(request.url());
+    });
+    await page.goto(pageUrl(file), { waitUntil: 'load' });
+    const loaded = await page.evaluate(async () => {
+      const fonts = ['500 16px "Lora"', '600 16px "Lora"', '500 16px "Oswald"'];
+      const faces = await Promise.all(fonts.map((font) => document.fonts.load(font, 'é')));
+      return faces.map((matches) => matches.length === 1 && matches[0].status === 'loaded');
+    });
+    expect(loaded).toEqual([true, true, true]);
+    expect(externalRequests).toEqual([]);
+  });
+}
