@@ -4,9 +4,10 @@ Ce document n'est pas un avis juridique.
 
 ## Fonctionnement
 
-Le site n'a aucun formulaire. Les liens de contact et de participation aux essais
-ouvrent un courriel à contact@kinelytic.com (Google Workspace). Gardez la liste
-des candidatures dans un fichier privé, avec la date de chaque demande.
+Le site n'a aucun formulaire. Ses liens ouvrent un courriel (Google Workspace) :
+contact@kinelytic.com pour les questions, essais@kinelytic.com pour les essais et
+loi25@kinelytic.com pour les demandes liées à la vie privée. Gardez la liste des
+candidatures dans un fichier privé, avec la date de chaque demande.
 
 Il n'y a pas d'infolettre pour l'instant : une candidature aux essais ne permet pas
 d'envoyer des nouvelles ou des offres. Pour en offrir une, il faudra une adresse

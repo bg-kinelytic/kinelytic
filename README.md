@@ -7,8 +7,9 @@ the other pages (the privacy page has no signup section). Alternatively, run `np
 automatically on save; stop it with Ctrl+C. The copies of these
 sections are generated and should not be edited directly. The active navigation
 link is set separately for each page.
-The site has no form. Contact and trial signup use `mailto:` links to
-contact@kinelytic.com, so the site itself collects and stores nothing.
+The site has no form, so it collects and stores nothing itself. It uses `mailto:`
+links: contact@kinelytic.com for questions, essais@kinelytic.com for trial signup,
+and loi25@kinelytic.com for privacy requests.
 
 The privacy policy is `confidentialite.html`. Text inside
 `<mark class="to-confirm">` is an unconfirmed fact or legal choice: resolve every

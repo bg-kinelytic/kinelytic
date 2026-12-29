@@ -273,12 +273,12 @@ for (const file of ['index.html', 'qui-nous-sommes.html']) {
     const signup = page.locator('#inscription');
     const link = new URL(await signup.getByRole('link', { name: /Participer par courriel/ }).getAttribute('href'));
     expect(link.protocol).toBe('mailto:');
-    expect(link.pathname).toBe('contact@kinelytic.com');
+    expect(link.pathname).toBe('essais@kinelytic.com');
     expect(link.searchParams.get('subject')).toBe('Participation aux essais Kinelytic');
     const body = link.searchParams.get('body');
     for (const text of ['Nom :', 'athlète, coach, équipe, autre', '14 ans ou plus']) expect(body).toContain(text);
     expect(body).not.toContain('nouvelles');
-    await expect(signup.getByRole('link', { name: 'contact@kinelytic.com' })).toBeVisible();
+    await expect(signup.getByRole('link', { name: 'essais@kinelytic.com' })).toBeVisible();
     await expect(signup.getByRole('link', { name: 'politique de confidentialité' })).toHaveAttribute('href', 'confidentialite.html');
   });
 
