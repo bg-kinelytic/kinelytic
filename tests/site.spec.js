@@ -136,7 +136,7 @@ test('all audience descriptions are visible without interaction', async ({ page 
 test('SportsFlow heading is right-aligned on desktop and mobile', async ({ page }) => {
   await page.goto(pageUrl('index.html'));
   const topline = page.locator('.steps .section-topline');
-  const heading = topline.getByRole('heading', { name: "Kinelytic s'intègre au SportsFlow™", exact: true });
+  const heading = topline.getByRole('heading', { name: "Kinelytic s'intègre à votre SportsFlow", exact: true });
   for (const width of [1200, 375]) {
     await page.setViewportSize({ width, height: 900 });
     await expect(heading).toBeVisible();
@@ -595,3 +595,20 @@ test('titles with ski tracks leave room for them above the next line', async ({ 
   expect(ratios).toHaveLength(5);
   for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(1.19);
 });
+
+for (const file of ['index.html', 'qui-nous-sommes.html', 'confidentialite.html']) {
+  test(`browser tab and phone home screen icons load on ${file}`, async ({ page }) => {
+    await page.goto(pageUrl(file));
+    const icons = await page.locator('head link[rel="icon"], head link[rel="apple-touch-icon"]').evaluateAll((links) => Promise.all(links.map(async (link) => {
+      const image = new Image();
+      image.src = link.href;
+      await image.decode();
+      return { rel: link.rel, href: link.getAttribute('href'), type: link.type, square: image.naturalWidth === image.naturalHeight, width: image.naturalWidth };
+    })));
+    expect(icons).toEqual([
+      { rel: 'icon', href: 'assets/logos/icone-onglet-96.png', type: 'image/png', square: true, width: 96 },
+      { rel: 'icon', href: 'assets/logos/icone-onglet.svg', type: 'image/svg+xml', square: true, width: expect.any(Number) },
+      { rel: 'apple-touch-icon', href: 'assets/logos/icone-ecran-accueil-180.png', type: '', square: true, width: 180 },
+    ]);
+  });
+}

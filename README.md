@@ -33,6 +33,15 @@ the ratio to control its shape (for example, `2 / 1` is shorter and `4 / 3`
 is taller). Large offsets can expose empty space, especially for images that
 are shown in full rather than cropped. Check the result on desktop and mobile.
 
+## Browser tab icon
+
+The tab icon is `assets/logos/icone-onglet.svg`: the KS symbol with thicker ski tracks,
+so that it stays readable at 16 px. Use it for small icons only, not as the logo.
+`icone-onglet-96.png` is the same icon for browsers and search engines that do not
+accept SVG icons, and `icone-ecran-accueil-180.png` is the version for phone home
+screens. If the SVG changes, export both PNG files again. Each page links the three
+files in its own `<head>`, which `npm run sync` does not copy: add the links to every new page.
+
 ## Accenting words
 
 Wrap the words in `<em>`; the style depends on where they are.
