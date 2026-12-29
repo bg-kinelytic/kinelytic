@@ -368,7 +368,7 @@ test('story page shows the skiing panels between the founders and the trial sign
   await page.goto(pageUrl('qui-nous-sommes.html'));
   const panels = page.locator('section').filter({ hasText: 'Pistes fraîchement damées.' });
   await expect(panels).toHaveCount(1);
-  await expect(panels).toContainText('Bonheur.');
+  await expect(panels).toContainText('Liberté.');
   const top = async (locator) => (await locator.boundingBox()).y;
   const founders = page.getByRole('heading', { name: 'Une vision commune.' });
   const signup = page.getByRole('heading', { name: 'Faisons progresser le ski ensemble.' });
@@ -396,3 +396,100 @@ for (const file of ['index.html', 'qui-nous-sommes.html', 'confidentialite.html'
     expect(externalRequests).toEqual([]);
   });
 }
+
+test('hero slogan stays on two lines from the narrowest phones up', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  await page.evaluate(() => document.fonts.ready);
+  const heading = page.getByRole('heading', { level: 1 });
+  for (const width of [320, 360, 390, 480, 481, 768, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const lines = await heading.evaluate((element) =>
+      Math.round(element.getBoundingClientRect().height / parseFloat(getComputedStyle(element).lineHeight)));
+    expect(lines, `Slogan lines at ${width}px`).toBe(2);
+  }
+});
+
+test('step photographs fill their cards without an empty band', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  const images = page.locator('.step img');
+  await expect(images).toHaveCount(3);
+  for (const width of [320, 360, 390, 768, 801, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const image of await images.all()) {
+      await image.scrollIntoViewIfNeeded();
+      // Distance left uncovered on each side once the photo is scaled to cover
+      // its card and shifted by its --image-x and --image-y offsets.
+      const gaps = await image.evaluate(async (element) => {
+        await element.decode();
+        const card = element.closest('.step').getBoundingClientRect();
+        const scale = Math.max(card.width / element.naturalWidth, card.height / element.naturalHeight);
+        const probe = document.createElement('div');
+        element.parentElement.append(probe);
+        const [x, y] = ['x', 'y'].map((axis) => {
+          const size = axis === 'x' ? card.width - element.naturalWidth * scale : card.height - element.naturalHeight * scale;
+          // Resolve calc(50% + offset) against the free space, as object-position does.
+          probe.style.cssText = `position: absolute; width: 0; margin-left: ${getComputedStyle(element).getPropertyValue(`--image-${axis}`)};`;
+          return { start: size / 2 + parseFloat(getComputedStyle(probe).marginLeft), size };
+        });
+        probe.remove();
+        const box = element.getBoundingClientRect();
+        return {
+          photo: Math.max(x.start, y.start, x.size - x.start, y.size - y.start),
+          box: Math.max(Math.abs(box.width - card.width), Math.abs(box.height - card.height)),
+        };
+      });
+      expect(gaps.photo, `Empty band at ${width}px`).toBeLessThan(1);
+      expect(gaps.box, `Image box at ${width}px`).toBeLessThan(1);
+    }
+  }
+});
+
+test('step cards sit side by side on desktop and stack on phones, with aligned labels', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  const boxes = async (selector) => Promise.all((await page.locator(selector).all()).map((item) => item.boundingBox()));
+  const near = (values) => Math.max(...values) - Math.min(...values);
+
+  for (const width of [801, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cards = await boxes('.step');
+    expect(near(cards.map((card) => card.y))).toBeLessThan(1);
+    expect(cards[0].x + cards[0].width).toBeLessThan(cards[1].x);
+    expect(cards[1].x + cards[1].width).toBeLessThan(cards[2].x);
+  }
+  for (const width of [320, 390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cards = await boxes('.step');
+    expect(near(cards.map((card) => card.x))).toBeLessThan(1);
+    expect(cards[0].y + cards[0].height).toBeLessThan(cards[1].y);
+    expect(cards[1].y + cards[1].height).toBeLessThan(cards[2].y);
+  }
+  for (const width of [320, 768, 801, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const cards = await boxes('.step');
+    const labels = await boxes('.step-label');
+    expect(near(labels.map((label, index) => label.y - cards[index].y))).toBeLessThan(1);
+    labels.forEach((label, index) => {
+      expect(label.x + label.width).toBeLessThan(cards[index].x + cards[index].width);
+    });
+  }
+});
+
+test('card headings use the brand heading font without default margins', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  const headings = page.locator('.step h4, .audience h4');
+  await expect(headings).toHaveCount(6);
+  for (const heading of await headings.all()) {
+    await expect(heading).toHaveCSS('font-family', /^"?Oswald/);
+    await expect(heading).toHaveCSS('font-weight', '500');
+    await expect(heading).toHaveCSS('margin', '0px');
+  }
+});
+
+test('sections use tighter vertical spacing on phones', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto(pageUrl('index.html'));
+  for (const section of await page.locator('.section-space').all()) {
+    await expect(section).toHaveCSS('padding-top', '56px');
+    await expect(section).toHaveCSS('padding-bottom', '56px');
+  }
+});
