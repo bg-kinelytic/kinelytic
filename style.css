@@ -141,16 +141,23 @@ section[id] { scroll-margin-top: 100px; }
 }
 
 .eyebrow-light { color: var(--glacier); }
-h1, h2, h3, h4 { margin: 0; font-family: "Oswald", "Arial Narrow", sans-serif; font-weight: 500; line-height: 1.08; }
+h1, h2, h3, h4 { margin: 0; font-family: "Oswald", "Arial Narrow", sans-serif; font-weight: 500; line-height: 1.2; }
 p { margin: 0 0 1.2em; }
-p em { color: var(--blue); font-style: normal; }
+p em { color: var(--ink); font-style: normal; font-weight: 600; }
 h1 { max-width: 800px; margin-bottom: 38px; font-size: clamp(4.5rem, 10vw, 9.5rem); letter-spacing: -0.02em; }
-h1 em { color: var(--glacier); font-style: normal; }
 h2 { font-size: clamp(2.4rem, 5vw, 4.8rem); letter-spacing: -0.01em; }
-h2 em { color: var(--blue); font-style: normal; }
 h3 { font-size: clamp(2.4rem, 5vw, 4.8rem); letter-spacing: -0.01em; }
-h3 em { color: var(--glacier); font-style: normal; }
 h4 { font-size: clamp(1.8rem, 3vw, 3rem); }
+
+/* Two chalk-like ski tracks under the accented words of a title, repeated on each line. */
+:is(h1, h2, h3) em {
+  padding-bottom: 0.06em;
+  background: url("assets/images/traces-ski-bleu-profond.svg") left bottom / 100% 0.32em no-repeat;
+  font-style: normal;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+:is(.hero, .steps, .founder-note, .story-intro) em { background-image: url("assets/images/traces-ski-bleu-glacier.svg"); }
 
 .text-link {
   display: inline-flex;
@@ -176,7 +183,6 @@ h4 { font-size: clamp(1.8rem, 3vw, 3rem); }
 .steps { background: var(--ink); color: var(--white); }
 .steps .eyebrow { color: var(--glacier); }
 .steps .section-topline { justify-content: flex-end; align-items: flex-end; text-align: right; }
-.steps .section-topline em { color: var(--glacier); }
 .step-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .step { position: relative; aspect-ratio: 1; overflow: hidden; background: #39434c; }
 .step::after { position: absolute; inset: 0; content: ""; background: linear-gradient(0deg, rgba(30, 35, 41, 0.9), rgba(30, 35, 41, 0.65) 30%, transparent 65%); }
@@ -208,7 +214,6 @@ h4 { font-size: clamp(1.8rem, 3vw, 3rem); }
 }
 .story-intro .eyebrow { color: var(--white); }
 .story-intro h1 { max-width: 1100px; margin-bottom: 0; font-size: clamp(3.7rem, 8vw, 7.5rem); }
-.story-intro h1 em { color: var(--glacier); }
 .passion { display: grid; grid-template-columns: 1fr 1fr 1fr; background: var(--ink); color: var(--white); }
 .passion > img { width: 100%; height: 100%; max-height: 700px; min-height: 500px; object-fit: cover; }
 .passion-panel { display: flex; align-items: center; padding: clamp(30px, 5vw, 80px); }
@@ -246,7 +251,6 @@ h4 { font-size: clamp(1.8rem, 3vw, 3rem); }
 
 .policy-intro { padding-bottom: clamp(40px, 5vw, 70px); }
 .policy-intro h1 { margin-bottom: 28px; font-size: clamp(2.7rem, 8vw, 7rem); overflow-wrap: break-word; }
-.policy-intro h1 em { color: var(--blue); }
 .policy-intro p:not(.eyebrow) { max-width: 62ch; margin-bottom: 0.6em; color: var(--ink-soft); }
 .policy { background: var(--white); }
 .policy-section { display: grid; grid-template-columns: 1fr 1.6fr; gap: clamp(16px, 5vw, 80px); padding-block: 38px; border-top: 1px solid var(--line); }

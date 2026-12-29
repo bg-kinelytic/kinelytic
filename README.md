@@ -33,6 +33,18 @@ the ratio to control its shape (for example, `2 / 1` is shorter and `4 / 3`
 is taller). Large offsets can expose empty space, especially for images that
 are shown in full rather than cropped. Check the result on desktop and mobile.
 
+## Accenting words
+
+Wrap the words in `<em>`; the style depends on where they are.
+
+- In an `h1`, `h2` or `h3`, they get two blue chalk-like ski tracks. Accent one title per
+  section at most, and keep the accent to a few words.
+- In a paragraph, they become bold charcoal.
+
+Blue text is for links, so do not use it to accent words. A new section with a
+dark or blue background must be added to the `traces-ski-bleu-glacier.svg` rule
+in `style.css`.
+
 ## Automated tests
 
 Install Node.js 20 or newer, then run:

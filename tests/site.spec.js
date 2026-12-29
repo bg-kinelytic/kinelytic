@@ -195,7 +195,7 @@ test('story links connect both pages and story images load', async ({ page }) =>
     expect(await image.evaluate((element) => element.naturalWidth)).toBeGreaterThan(0);
   }
   await page.locator('header').getByRole('link', { name: 'Kinelytic Sport - Accueil' }).click();
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Il est temps');
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Skier');
 });
 
 test('founders section shows the joint photograph at desktop and mobile sizes', async ({ page }) => {
@@ -545,3 +545,51 @@ for (const file of ['index.html', 'qui-nous-sommes.html', 'confidentialite.html'
     }
   });
 }
+
+for (const [file, expectedTracks] of [
+  ['index.html', ['bleu-glacier', 'bleu-profond', 'bleu-glacier', 'bleu-profond', 'bleu-glacier']],
+  ['qui-nous-sommes.html', ['bleu-glacier']],
+  ['confidentialite.html', ['bleu-profond']],
+]) {
+  test(`accented title words keep the title colour and get ski tracks on ${file}`, async ({ page }) => {
+    await page.goto(pageUrl(file));
+    const accents = await page.locator('h1 em, h2 em, h3 em').evaluateAll((elements) => Promise.all(elements.map(async (element) => {
+      const style = getComputedStyle(element);
+      const image = new Image();
+      image.src = style.backgroundImage.slice(5, -2);
+      const loaded = await image.decode().then(() => true, () => false);
+      return {
+        track: style.backgroundImage.match(/traces-ski-(.+)\.svg/)?.[1],
+        loaded,
+        sameColour: style.color === getComputedStyle(element.parentElement).color,
+        fontStyle: style.fontStyle,
+      };
+    })));
+    expect(accents).toEqual(expectedTracks.map((track) => ({ track, loaded: true, sameColour: true, fontStyle: 'normal' })));
+  });
+}
+
+for (const file of ['index.html', 'qui-nous-sommes.html']) {
+  test(`accented words in running text are bold charcoal, unlike links, on ${file}`, async ({ page }) => {
+    await page.goto(pageUrl(file));
+    const accents = page.locator('p em');
+    expect(await accents.count()).toBeGreaterThan(0);
+    for (const accent of await accents.all()) {
+      await expect(accent).toHaveCSS('color', 'rgb(30, 35, 41)');
+      await expect(accent).toHaveCSS('font-weight', '600');
+      await expect(accent).toHaveCSS('font-style', 'normal');
+      await expect(accent).toHaveCSS('background-image', 'none');
+    }
+    await expect(page.locator('.email-panel p a').first()).toHaveCSS('color', 'rgb(47, 90, 168)');
+  });
+}
+
+test('titles with ski tracks leave room for them above the next line', async ({ page }) => {
+  await page.goto(pageUrl('index.html'));
+  const ratios = await page.locator(':is(h1, h2, h3):has(em)').evaluateAll((elements) => elements.map((element) => {
+    const style = getComputedStyle(element);
+    return parseFloat(style.lineHeight) / parseFloat(style.fontSize);
+  }));
+  expect(ratios).toHaveLength(5);
+  for (const ratio of ratios) expect(ratio).toBeGreaterThanOrEqual(1.19);
+});
