@@ -278,6 +278,10 @@ for (const file of ['index.html', 'qui-nous-sommes.html']) {
     const body = link.searchParams.get('body');
     for (const text of ['Nom :', 'athlète, coach, équipe, autre', '14 ans ou plus']) expect(body).toContain(text);
     expect(body).not.toContain('nouvelles');
+    const healthNotice = 'Merci de ne pas inclure de renseignements de santé dans ce courriel.';
+    expect(body.indexOf(healthNotice)).toBeGreaterThan(-1);
+    expect(body.indexOf(healthNotice)).toBeLessThan(body.indexOf('Nom :'));
+    await expect(signup.getByText(healthNotice)).toBeVisible();
     await expect(signup.getByRole('link', { name: 'essais@kinelytic.com' })).toBeVisible();
     await expect(signup.getByRole('link', { name: 'politique de confidentialité' })).toHaveAttribute('href', 'confidentialite.html');
   });
@@ -335,6 +339,8 @@ test('privacy policy is reachable from the footer and covers the expected topics
   ]) {
     await expect(page.getByRole('heading', { level: 2, name })).toBeVisible();
   }
+  await expect(page.getByText(/Demandes liées à vos renseignements personnels.*24 mois après la fermeture de la demande/)).toBeVisible();
+  await expect(page.getByText('Dernière modification : ajout de la durée de conservation des demandes envoyées à loi25@kinelytic.com.')).toBeVisible();
 });
 
 test('story page shows the skiing panels between the founders and the trial signup', async ({ page }) => {
