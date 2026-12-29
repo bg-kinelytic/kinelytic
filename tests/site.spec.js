@@ -352,3 +352,20 @@ test('story page shows the skiing panels between the founders and the trial sign
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
   }
 });
+
+for (const file of ['index.html', 'qui-nous-sommes.html', 'confidentialite.html']) {
+  test(`${file} serves its fonts locally and contacts no other host`, async ({ page }) => {
+    const externalRequests = [];
+    page.on('request', (request) => {
+      if (/^https?:/.test(request.url())) externalRequests.push(request.url());
+    });
+    await page.goto(pageUrl(file), { waitUntil: 'load' });
+    const loaded = await page.evaluate(async () => {
+      const fonts = ['500 16px "Lora"', '600 16px "Lora"', '500 16px "Oswald"'];
+      const faces = await Promise.all(fonts.map((font) => document.fonts.load(font, 'é')));
+      return faces.map((matches) => matches.length === 1 && matches[0].status === 'loaded');
+    });
+    expect(loaded).toEqual([true, true, true]);
+    expect(externalRequests).toEqual([]);
+  });
+}

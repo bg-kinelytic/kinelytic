@@ -42,5 +42,5 @@ npm test
 
 Tests check that shared sections are synchronized, use local files, and do not
 contact external form services. Visitors need neither Node.js nor JavaScript to view
-the site. Google Fonts requires a network connection; fallback fonts are
-available offline.
+the site. The fonts are stored in `assets/fonts/`, come from Fontsource 6.0.1
+under the SIL Open Font License, and work offline.
