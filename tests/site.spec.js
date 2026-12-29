@@ -161,6 +161,27 @@ for (const file of ['index.html', 'qui-nous-sommes.html', 'confidentialite.html'
   });
 }
 
+test('story hero displays its background image on desktop and mobile', async ({ page }) => {
+  await page.goto(pageUrl('qui-nous-sommes.html'));
+  const hero = page.locator('.story-intro');
+  const image = await hero.evaluate(async (element) => {
+    const url = getComputedStyle(element).backgroundImage.match(/url\(["']?(.*?)["']?\)/)?.[1];
+    if (!url) return null;
+    const image = new Image();
+    image.src = url;
+    await image.decode();
+    return { url, width: image.naturalWidth };
+  });
+  expect(image).not.toBeNull();
+  expect(image.url).toContain('assets/images/ski8.jpg');
+  expect(image.width).toBeGreaterThan(0);
+  for (const width of [1280, 375]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(hero.getByRole('heading', { level: 1 })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+  }
+});
+
 test('story links connect both pages and story images load', async ({ page }) => {
   await page.goto(pageUrl('index.html'));
   await page.getByRole('link', { name: /En savoir plus sur notre histoire/ }).click();
