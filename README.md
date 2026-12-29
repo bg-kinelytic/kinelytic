@@ -1,18 +1,20 @@
 # Kinelytic Sport website
 
 The website is static: open `index.html` in a browser to preview it locally.
-The home and story pages share `style.css`. Edit the marked header, signup,
-and footer sections in `index.html`, then run `npm run sync` to update the
-story page. Alternatively, run `npm run sync:watch` while editing to synchronize
-automatically on save; stop it with Ctrl+C. The story-page copies of these
+The home, story and privacy pages share `style.css`. Edit the marked header,
+signup, and footer sections in `index.html`, then run `npm run sync` to update
+the other pages (the privacy page has no signup section). Alternatively, run `npm run sync:watch` while editing to synchronize
+automatically on save; stop it with Ctrl+C. The copies of these
 sections are generated and should not be edited directly. The active navigation
 link is set separately for each page.
-The existing contact form sends real messages through FormSubmit; do not submit
-it during local checks without authorization.
+The site has no form. Contact and trial signup use `mailto:` links to
+contact@kinelytic.com, so the site itself collects and stores nothing.
 
-The trial and newsletter signup is a disabled design only. It does not collect
-or send information; a provider and approved privacy/consent process are needed
-before enabling it.
+The privacy policy is `confidentialite.html`. Text inside
+`<mark class="to-confirm">` is an unconfirmed fact or legal choice: resolve every
+one before publishing the page. `grep -n to-confirm confidentialite.html` lists
+them. `docs/CONFIDENTIALITE.md` (in French) explains the choices and what is left
+to confirm.
 
 ## Adjusting images
 
@@ -38,6 +40,6 @@ npm test
 ```
 
 Tests check that shared sections are synchronized, use local files, and do not
-submit the contact form. Visitors need neither Node.js nor JavaScript to view
+contact external form services. Visitors need neither Node.js nor JavaScript to view
 the site. Google Fonts requires a network connection; fallback fonts are
 available offline.

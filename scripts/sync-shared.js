@@ -1,7 +1,12 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const sections = ['header', 'signup', 'footer'];
+// Pages generated in part from index.html. `current` is the data-page value of
+// the navigation link for that page, or null when it has none.
+const pages = [
+  { file: 'qui-nous-sommes.html', sections: ['header', 'signup', 'footer'], current: 'story' },
+  { file: 'confidentialite.html', sections: ['header', 'footer'], current: null },
+];
 
 function bounds(document, section) {
   const start = `<!-- shared:${section}:start -->`;
@@ -16,7 +21,7 @@ function bounds(document, section) {
   return { start: startIndex + start.length, end: endIndex };
 }
 
-function storyHeader(header) {
+function headerFor(header, current) {
   for (const name of ['home', 'story']) {
     const pattern = new RegExp(`<a\\b[^>]*\\bdata-page="${name}"[^>]*>`, 'g');
     const matches = header.match(pattern);
@@ -25,33 +30,33 @@ function storyHeader(header) {
     }
     header = header.replace(pattern, (link) => {
       const cleanLink = link.replace(/\s+aria-current="page"/g, '');
-      return name === 'story' ? cleanLink.replace(/>$/, ' aria-current="page">') : cleanLink;
+      return name === current ? cleanLink.replace(/>$/, ' aria-current="page">') : cleanLink;
     });
   }
   return header;
 }
 
-function synchronize(home, story) {
+function synchronize(home, target, { sections, current } = pages[0]) {
   for (const section of sections) {
     const source = bounds(home, section);
-    const target = bounds(story, section);
+    const destination = bounds(target, section);
     let content = home.slice(source.start, source.end);
-    if (section === 'header') content = storyHeader(content);
-    story = story.slice(0, target.start) + content + story.slice(target.end);
+    if (section === 'header') content = headerFor(content, current);
+    target = target.slice(0, destination.start) + content + target.slice(destination.end);
   }
-  return story;
+  return target;
 }
 
 function syncFiles(check) {
-  const homePath = path.join(process.cwd(), 'index.html');
-  const storyPath = path.join(process.cwd(), 'qui-nous-sommes.html');
-  const home = fs.readFileSync(homePath, 'utf8');
-  const story = fs.readFileSync(storyPath, 'utf8');
-  const updated = synchronize(home, story);
-  if (updated !== story) {
-    if (check) throw new Error('Shared sections are out of date. Run npm run sync.');
-    fs.writeFileSync(storyPath, updated, 'utf8');
-    console.log('Shared sections synchronized.');
+  const home = fs.readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
+  for (const page of pages) {
+    const pagePath = path.join(process.cwd(), page.file);
+    const content = fs.readFileSync(pagePath, 'utf8');
+    const updated = synchronize(home, content, page);
+    if (updated === content) continue;
+    if (check) throw new Error(`Shared sections are out of date in ${page.file}. Run npm run sync.`);
+    fs.writeFileSync(pagePath, updated, 'utf8');
+    console.log(`Shared sections synchronized in ${page.file}.`);
   }
 }
 
@@ -68,4 +73,4 @@ if (require.main === module) {
   }
 }
 
-module.exports = { synchronize };
+module.exports = { synchronize, pages };
